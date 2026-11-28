@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Connection test</title>
+    <style>
+      body { font: 17px/1.6 system-ui, sans-serif; margin: 24px; }
+      li { margin: 10px 0; list-style: none; }
+      ul { padding: 0; }
+      p[dir='rtl'] { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Connection test · آزمایش اتصال</h1>
+    <p>Send a screenshot of this page, and say whether VPN was on or off.</p>
+    <p dir="rtl">از این صفحه عکس بگیرید و بفرستید و بگویید VPN روشن بود یا خاموش.</p>
+    <ul>
+      <li>✅ This page opened (github.io)</li>
+      <li id="api">⏳ Checking api.github.com …</li>
+    </ul>
+    <p id="when"></p>
+    <button onclick="location.reload()">Test again · دوباره</button>
+    <script>
+      const api = document.getElementById('api');
+      const start = Date.now();
+      document.getElementById('when').textContent = new Date().toString();
+      const abort = new AbortController();
+      setTimeout(() => abort.abort(), 15000);
+      fetch('https://api.github.com/rate_limit', { cache: 'no-store', signal: abort.signal })
+        .then((r) => {
+          api.textContent = (r.ok ? '✅' : '❌') + ' api.github.com answered ' + r.status + ' in ' + (Date.now() - start) + ' ms';
+        })
+        .catch((e) => {
+          api.textContent = '❌ api.github.com not reachable (' + e.name + ')';
+        });
+    </script>
+  </body>
+</html>
